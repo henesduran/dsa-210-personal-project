@@ -82,7 +82,36 @@ def load_phone():
     return aw["aw-watcher-android"], aw["aw-watcher-android-unlock"]
 
 
-def load_scrobbles():
+# Last.fm's API became Pro-only on 2026-12-01. From the day the phone's media
+# watcher started, music comes from it instead (same phone, same YT Music app;
+# the two agree on ~99% of plays where they overlap).
+MEDIA_START = pd.Timestamp("2026-11-18", tz=TZ)  # watcher started mid-day on Nov 17
+MIN_PLAY_S = 30  # a track counts as played after 30 s, like a scrobble
+
+
+def _lastfm():
     s = pd.read_csv(latest("lastfm/scrobbles_*.csv"))
     s["start"] = pd.to_datetime(s["uts"], unit="s", utc=True).dt.tz_convert(TZ)
-    return s.sort_values("start").reset_index(drop=True)
+    return s.rename(columns={"track": "title"})[["start", "artist", "title"]]
+
+
+def _phone_media():
+    """One row per track played >= MIN_PLAY_S on YT Music, from the phone's media events."""
+    m = load_aw(latest("activitywatch/mobile_*.json"))["aw-watcher-android-media"]
+    m = m[m["app"].str.contains("YT Music", na=False)].copy()
+    # consecutive events with the same artist+title belong to one play
+    key = m["artist"].fillna("") + "|" + m["title"].fillna("")
+    m["play"] = (key != key.shift()).cumsum()
+    m["playing_s"] = m["duration"].where(m["state"] == "playing", 0)
+    plays = m.groupby("play").agg(start=("start", "min"), artist=("artist", "first"),
+                                  title=("title", "first"), playing_s=("playing_s", "sum"))
+    return plays[plays["playing_s"] >= MIN_PLAY_S][["start", "artist", "title"]]
+
+
+def load_music():
+    """Every track I played: Last.fm before MEDIA_START, phone media watcher after."""
+    lf = _lastfm()
+    pm = _phone_media()
+    music = pd.concat([lf[lf["start"] < MEDIA_START].assign(source="lastfm"),
+                       pm[pm["start"] >= MEDIA_START].assign(source="phone_media")])
+    return music.sort_values("start").reset_index(drop=True)

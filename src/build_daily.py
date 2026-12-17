@@ -9,7 +9,7 @@ import pandas as pd
 
 from categorize import categorize_desktop
 from claude_labels import label_turns
-from load import REPO, load_desktop, load_phone, load_scrobbles
+from load import REPO, load_desktop, load_music, load_phone
 
 # desktop activities that get their own column; everything else goes to pc_other_h
 MAIN_ACTIVITIES = ["ai_chat", "coding", "study_material"]
@@ -30,14 +30,14 @@ def desktop_by_activity(desk):
 def main():
     desk = categorize_desktop(load_desktop())
     phone, unlocks = load_phone()
-    music = load_scrobbles()
+    music = load_music()
     claude = label_turns(desk)
 
     daily = pd.DataFrame({
         "pc_active_h": per_day(desk, "duration") / 3600,
         "phone_h": per_day(phone, "duration") / 3600,
         "unlocks": per_day(unlocks),
-        "scrobbles": per_day(music),
+        "music_plays": per_day(music),
         "claude_msgs": per_day(claude.rename(columns={"ts": "start"})),
     }).join(desktop_by_activity(desk))
 
@@ -45,7 +45,7 @@ def main():
     days = pd.date_range(min(daily.index), max(daily.index)).date
     daily = daily.reindex(days).round(2)
     daily.index.name = "date"
-    cols = ["pc_active_h"] + [f"{a}_h" for a in MAIN_ACTIVITIES] + ["pc_other_h", "phone_h", "unlocks", "scrobbles", "claude_msgs"]
+    cols = ["pc_active_h"] + [f"{a}_h" for a in MAIN_ACTIVITIES] + ["pc_other_h", "phone_h", "unlocks", "music_plays", "claude_msgs"]
     daily = daily[cols]
 
     out = REPO / "data" / "processed" / "daily.csv"
