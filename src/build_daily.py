@@ -8,6 +8,7 @@ safe to commit.
 import pandas as pd
 
 from categorize import categorize_desktop
+from claude_labels import label_turns
 from load import REPO, load_desktop, load_phone, load_scrobbles
 
 # desktop activities that get their own column; everything else goes to pc_other_h
@@ -30,24 +31,33 @@ def main():
     desk = categorize_desktop(load_desktop())
     phone, unlocks = load_phone()
     music = load_scrobbles()
+    claude = label_turns(desk)
 
     daily = pd.DataFrame({
         "pc_active_h": per_day(desk, "duration") / 3600,
         "phone_h": per_day(phone, "duration") / 3600,
         "unlocks": per_day(unlocks),
         "scrobbles": per_day(music),
+        "claude_msgs": per_day(claude.rename(columns={"ts": "start"})),
     }).join(desktop_by_activity(desk))
 
     # full calendar from first to last observed day, so gaps show up as empty rows
     days = pd.date_range(min(daily.index), max(daily.index)).date
     daily = daily.reindex(days).round(2)
     daily.index.name = "date"
-    cols = ["pc_active_h"] + [f"{a}_h" for a in MAIN_ACTIVITIES] + ["pc_other_h", "phone_h", "unlocks", "scrobbles"]
+    cols = ["pc_active_h"] + [f"{a}_h" for a in MAIN_ACTIVITIES] + ["pc_other_h", "phone_h", "unlocks", "scrobbles", "claude_msgs"]
     daily = daily[cols]
 
     out = REPO / "data" / "processed" / "daily.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     daily.to_csv(out)
+
+    # messages per day and course, kept long so new courses don't add columns
+    by_course = (claude.groupby([claude["ts"].dt.date.rename("date"), "context"]).size()
+                 .rename("claude_msgs").reset_index())
+    by_course.to_csv(out.parent / "claude_msgs_by_course.csv", index=False)
+    src = claude["source"].value_counts(normalize=True).mul(100).round(1)
+    print("Claude message labels by source (%):", src.to_dict())
 
     print(f"{len(daily)} days -> {out.relative_to(REPO)}")
     print(daily.describe().loc[["count", "mean", "min", "max"]].round(1).to_string())
