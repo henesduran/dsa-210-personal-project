@@ -23,23 +23,33 @@ FIELDS = ["uts", "timestamp_utc", "artist", "artist_mbid", "track", "track_mbid"
           "album", "album_mbid", "loved"]
 
 
+RETRYABLE = {8, 11, 16, 29}  # Last.fm: backend error, service offline, temporary, rate limit
+
+
 def call(params, retries=5):
     url = API + "?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={"User-Agent": "dsa210-personal-project"})
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "dsa210-personal-project"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 data = json.loads(r.read().decode("utf-8"))
-            if "error" in data:
-                # 29 = rate limit, 8/16 = temporary backend errors
-                if data["error"] in (8, 16, 29):
-                    raise RuntimeError(data.get("message"))
-                raise SystemExit(f"Last.fm error {data['error']}: {data.get('message')}")
+        except urllib.error.HTTPError as e:
+            # Last.fm puts the real reason in the JSON body of 4xx/5xx responses
+            try:
+                data = json.loads(e.read().decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                data = {"error": None, "message": f"HTTP {e.code} {e.reason}"}
+            if data.get("error") not in RETRYABLE and e.code < 500:
+                raise SystemExit(f"Last.fm error {data.get('error')}: {data.get('message')}")
+        except (urllib.error.URLError, TimeoutError) as e:
+            data = {"error": None, "message": str(e)}
+        if "error" not in data:
             return data
-        except (urllib.error.URLError, RuntimeError, TimeoutError) as e:
-            wait = 2 ** attempt
-            print(f"  retry {attempt + 1}/{retries} in {wait}s ({e})")
-            time.sleep(wait)
+        if data["error"] is not None and data["error"] not in RETRYABLE:
+            raise SystemExit(f"Last.fm error {data['error']}: {data.get('message')}")
+        wait = 2 ** attempt
+        print(f"  retry {attempt + 1}/{retries} in {wait}s ({data.get('message')})")
+        time.sleep(wait)
     raise SystemExit("Too many failures, try again later.")
 
 
