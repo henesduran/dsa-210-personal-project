@@ -41,9 +41,15 @@ def main():
         "claude_msgs": per_day(claude.rename(columns={"ts": "start"})),
     }).join(desktop_by_activity(desk))
 
-    # full calendar from first to last observed day, so gaps show up as empty rows
+    # full calendar from first to last observed day
     days = pd.date_range(min(daily.index), max(daily.index)).date
-    daily = daily.reindex(days).round(2)
+    daily = daily.reindex(days)
+    # Inside a source's coverage, a day with no events is a real zero (e.g. no
+    # Claude messages that day). Outside it there is no data, so it stays empty.
+    for col in daily:
+        first, last = daily[col].first_valid_index(), daily[col].last_valid_index()
+        daily.loc[first:last, col] = daily.loc[first:last, col].fillna(0)
+    daily = daily.round(2)
     daily.index.name = "date"
     cols = ["pc_active_h"] + [f"{a}_h" for a in MAIN_ACTIVITIES] + ["pc_other_h", "phone_h", "unlocks", "music_plays", "claude_msgs"]
     daily = daily[cols]
