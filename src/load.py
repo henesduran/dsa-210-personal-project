@@ -12,12 +12,12 @@ REPO = Path(__file__).resolve().parents[1]
 RAW = REPO.parent / "raw"
 
 
-def latest(pattern):
-    """Newest file matching pattern under RAW (dates in file names sort correctly)."""
-    files = sorted(RAW.glob(pattern))
+def latest(*patterns):
+    """Newest file matching any pattern under RAW (by modification time)."""
+    files = [f for pat in patterns for f in RAW.glob(pat)]
     if not files:
-        raise FileNotFoundError(f"No file matching {RAW / pattern}")
-    return files[-1]
+        raise FileNotFoundError(f"No file matching {patterns} under {RAW}")
+    return max(files, key=lambda p: p.stat().st_mtime)
 
 
 def _events(bucket):
@@ -70,7 +70,7 @@ def clip_to_active(win, afk):
 
 def load_desktop():
     """Active (non-AFK, non-lock-screen) desktop window events."""
-    aw = load_aw(latest("activitywatch/desktop_*.json"))
+    aw = load_aw(latest("activitywatch/desktop_*.json", "activitywatch/aw-buckets-export*.json"))
     win = aw["aw-watcher-window"]
     win = win[win["app"] != "LockApp.exe"]
     return clip_to_active(win, aw["aw-watcher-afk"])
@@ -78,7 +78,7 @@ def load_desktop():
 
 def load_phone():
     """Phone foreground-app events and unlock events."""
-    aw = load_aw(latest("activitywatch/mobile_*.json"))
+    aw = load_aw(latest("activitywatch/mobile*.json"))
     return aw["aw-watcher-android"], aw["aw-watcher-android-unlock"]
 
 
@@ -97,7 +97,7 @@ def _lastfm():
 
 def _phone_media():
     """One row per track played >= MIN_PLAY_S on YT Music, from the phone's media events."""
-    m = load_aw(latest("activitywatch/mobile_*.json"))["aw-watcher-android-media"]
+    m = load_aw(latest("activitywatch/mobile*.json"))["aw-watcher-android-media"]
     m = m[m["app"].str.contains("YT Music", na=False)].copy()
     # consecutive events with the same artist+title belong to one play
     key = m["artist"].fillna("") + "|" + m["title"].fillna("")

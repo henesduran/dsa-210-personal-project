@@ -22,7 +22,7 @@ import zipfile
 import pandas as pd
 
 from categorize import CONTEXT_RULES
-from load import TZ, latest
+from load import RAW, TZ
 
 # The title rules work on chat text too, except "step": it marks Google's STEP
 # internship in a window title but appears in every "step by step" in a reply.
@@ -44,10 +44,26 @@ def keyword_label(text):
     return best if hits[best] / sum(hits.values()) >= MIN_SHARE else None
 
 
+def _load_merged_convs():
+    """Merge all Claude conversation exports so deleted chats from older exports are preserved."""
+    zips = sorted(RAW.glob("claude/conversations-*.zip"), key=lambda p: p.stat().st_mtime)
+    if not zips:
+        raise FileNotFoundError(f"No Claude exports under {RAW / 'claude'}")
+    by_id = {}
+    for zp in zips:
+        with zipfile.ZipFile(zp) as z:
+            for c in json.loads(z.read("conversations.json")):
+                cid = c["uuid"]
+                prev = by_id.get(cid)
+                # Prefer newer export when it has at least as many messages (or if prev was empty)
+                if prev is None or len(c["chat_messages"]) >= len(prev["chat_messages"]):
+                    by_id[cid] = c
+    return list(by_id.values())
+
+
 def load_turns():
     """One row per message I sent: conversation id, time, content-based label."""
-    with zipfile.ZipFile(latest("claude/conversations-*.zip")) as z:
-        convs = json.loads(z.read("conversations.json"))
+    convs = _load_merged_convs()
 
     rows = []
     for c in convs:
