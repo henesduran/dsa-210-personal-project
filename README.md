@@ -1,45 +1,64 @@
-# How I Study When It Counts
+# How I study when it counts
 
-**A semester of my own attention, sleep, music and AI use, measured across three devices.**
+**[Open the interactive page](https://henesduran.github.io/dsa-210-personal-project/)** and try to find my nine midterms in 76 days of data.
 
-DSA210 Fall 2026 term project · Hüseyin Enes Duran · Sabancı University
+[![Every five minutes of 76 days, rearranged to show AI use close to exams](figures/semester.gif)](https://henesduran.github.io/dsa-210-personal-project/)
 
-> Status: project proposal. Data collection is ongoing; analysis has not started yet.
+My laptop, phone, music player and Claude account logged one semester. Every mark above is five minutes of it. I wanted to know what changes when an exam is close.
 
-## Why this project
+**I use AI more before every exam, and nearly everything else stays the same.**
 
-Since October I have been passively logging everything I do on my laptop and phone, plus every song I listen to. Midterm season landed right in the middle of it: five exams between November 14 and 30, all with known dates and scores.
+| Close to an exam, compared with nearby days | Change | Exams in the same direction | p |
+|---|---|---|---|
+| Messages to Claude | 101 a day instead of 41 | 7 of 7 | 0.016 |
+| ...about the examined course | +40 a day | 7 of 7 | 0.016 |
+| AI chat on laptop | 2.7 h a day instead of 2.1 h | 7 of 7 | 0.016 |
+| Coding | 1.0 h instead of 1.4 h | 6 of 7 | 0.031, but fails the fake calendar test |
+| Course material | 0.9 h instead of 0.7 h | 5 of 7 | 0.11 |
+| Overnight silence (a rough stand-in for sleep) | 2 minutes less | 4 of 6 | 0.62 |
 
-That gives me something most personal-data projects lack: real outcomes. Instead of asking "how much screen time do I have", I can ask how my behaviour actually changes when an exam is coming, and whether any of it lines up with how I did.
+Three exams on 13, 14 and 15 November count as one, so there are seven exam periods. With seven, p can't go below 0.016. All 24 measures are in [notebook 03](notebooks/03_everything_else.ipynb), including the ones that didn't move.
 
-One early observation shaped the direction. Skimming the raw exports, a large share of my desktop time goes to chatting with AI assistants, and my messages to Claude went from a few dozen a week in early October to several hundred a week by late November. So AI use is not a side variable here. It sits at the centre of the project.
+## How I tried to break it
 
-## Research questions
+- **Trend.** My AI use grew all semester, so each exam is compared only with days within ten days of it.
+- **Weekends.** Most exams were on weekends. Removing each weekday's average changes nothing.
+- **Fake exams.** I moved the whole exam calendar to 75 other positions. None gives as big a change in messages as the real one.
+- **My own choices.** I ran 108 versions of the comparison. All of them say more AI.
+- **A model** that sees only earlier days tells exam periods from ordinary days with 71% balanced accuracy. On fake calendars it gets 56% on average. A real signal, but weak.
 
-1. **AI use.** When did my AI use change, how sharply, and does it line up with the exam calendar? Does the mix of AI chat vs. reading course material differ between courses, and does that relate to my results?
-2. **Attention.** Before an exam, does my work get more focused (longer uninterrupted blocks, fewer app switches) or more fragmented? How often does my phone interrupt a focused desktop session, and how long do I take to come back?
-3. **Sleep.** I don't wear a sleep tracker. Can I estimate when I fall asleep and wake up from the moment all three devices go quiet, and do I sleep less before exams?
-4. **Music.** Does *how* I listen (session length, repeat rate, new vs. familiar artists, silence) change between deep work, idle time and exam periods?
+The first version of these tests was drafted with an AI assistant and had mistakes: p-values that treated days as independent, one missing exam, and a music result caused by a change of data source. The page lists what was wrong and what changed.
+
+## What I can't say
+
+That AI got me my grades. My scores are all between 88 and 99, so there is almost nothing to explain. This is one person and one semester.
 
 ## Data
 
-All data belongs to me and was collected passively.
+All of it is mine and was collected passively.
 
-| Source | What it records | Coverage |
+| Source | What it records | Days |
 |---|---|---|
-| [ActivityWatch](https://activitywatch.net/) (Windows laptop) | Active window (app + title), AFK status | Oct 8 → present, 52 days |
-| ActivityWatch (Android phone) | Foreground app, screen unlocks, media, browser | Nov 7 → present, 22 days |
-| Last.fm via Pano Scrobbler | Every track played (YouTube Music) | Oct 8 → present, ~4.8k scrobbles |
-| Claude data export | Timestamps and topics of my conversations | Sep 1 → present, ~3.4k of my messages |
-| Google Takeout | Chrome history, Gemini activity, YouTube history, calendar | requested |
-| Exam log (manual) | Date, course, score | 5 midterms, finals to be added |
+| [ActivityWatch](https://activitywatch.net/), laptop | active window, only while I'm at the keyboard | 8 Oct to 22 Dec |
+| ActivityWatch, phone | app in use, unlocks, songs playing | 7 Nov to 22 Dec |
+| Last.fm | songs, until the phone log took over on 18 Nov | 8 Oct to 17 Nov |
+| Claude export | time of each message, labelled by course | 1 Sep to 22 Dec |
+| [Exam log](data/exams.csv) | date, course, score | 9 midterms |
 
-Collection continues through the final exam period, which should roughly double the number of exam events.
+Window titles, messages, app and song names stay on my computer. The repo only has categories, times and counts.
 
-## Planned approach
+## Files
 
-- **One timeline.** Merge all sources into a single event table on a shared clock, with laptop usage clipped to non-AFK periods (the raw window log overstates usage because the PC often sits on the lock screen).
-- **Two-axis labels.** Every event gets an *activity* (AI chat, coding, course material, social, short video, ...) and a *context* (which course, research, career, other), using rules plus manual corrections on the titles that cover most of the time.
-- **Derived variables.** Focus blocks, app-switch rate, cross-device interruptions, estimated sleep window, listening sessions.
-- **Analysis.** Exam windows vs. ordinary days, change-point detection on AI usage, comparisons across courses. With only a handful of exams, I will focus on day and hour level patterns and treat exam-level comparisons as descriptive.
+- [01 Overview](notebooks/01_overview.ipynb): what data I have and what the semester looks like
+- [02 AI and exams](notebooks/02_ai_and_exams.ipynb): the main result and the attempts to break it
+- [03 Everything else](notebooks/03_everything_else.ipynb): all 24 measures and the model
+- [Methods checklist](docs/methods.md): mistakes this kind of project invites, and what I do about each
+- `src/`: pipeline and tests. `site/`: source of the page
 
+```bash
+pip install -r requirements.txt
+python src/exam_model.py    # about a minute
+python src/build_site.py    # writes docs/index.html
+```
+
+Hüseyin Enes Duran, DSA210, Fall 2026, Sabancı University

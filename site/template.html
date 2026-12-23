@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I study when it counts</title>
+<meta name="description" content="76 days of my laptop, phone and AI use in five-minute marks, and what nine midterms did to it.">
+<style>
+@font-face{font-family:Archivo;src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+:root{--ink:#1e1e24;--soft:#5d5d68;--form:#b92766;--rule:#efb3cb;--tint:#fdf0f5;--tint2:#f9dbe7;
+ --ai:#2743d8;--code:#d98300;--mat:#0c9a72;--feed:#83838e;--phone:#b9b9c2;--lap:#d4d4db}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.55 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2{font-stretch:76%;font-weight:800;letter-spacing:-.01em;line-height:.98;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,5.4vw,80px)}
+h2{font-size:clamp(34px,4vw,56px)}
+p{margin:0 0 1em;max-width:62ch}
+a{color:var(--form)}
+b{font-weight:700}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:3px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px}
+.btn:hover{background:#000}
+.btn.quiet{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.quiet:hover{background:var(--tint)}
+
+/* the form that rearranges */
+#story{display:grid;grid-template-columns:minmax(300px,33vw) 1fr;max-width:1680px;margin:0 auto}
+#steps{padding:0 28px 0 40px;order:-1}
+.step{min-height:125vh;display:flex;flex-direction:column;justify-content:center}
+.step:first-child{min-height:100vh}
+.step h2{font-size:clamp(30px,2.9vw,44px);margin-bottom:.45em}
+.step h1{margin-bottom:.35em}
+#fig{position:sticky;top:0;height:100vh;padding:20px 28px 16px 0}
+#cv{width:100%;height:100%;display:block;touch-action:pan-y}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:14px;line-height:1.35;padding:6px 10px;border-radius:3px;opacity:0;z-index:9;max-width:240px}
+.by{font-size:15px;color:var(--soft)}
+#guess{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:.4em 0 1.2em}
+.k{display:inline-block;width:.62em;height:.86em;border-radius:2px;vertical-align:-.06em;margin-right:.32em}
+.keys span{display:inline-block;margin:0 14px 2px 0;font-size:15px;white-space:nowrap}
+
+/* everything after the story */
+section{max-width:1180px;margin:0 auto;padding:110px 40px 0}
+section h2{max-width:18ch;margin-bottom:.45em}
+.answer{max-width:1180px;margin:60px auto 0;padding:0 40px}
+.answer p{font-size:clamp(28px,3.5vw,48px);line-height:1.14;font-stretch:88%;font-weight:600;max-width:27ch;margin:0}
+.box{border:1.5px solid var(--rule);border-radius:4px;padding:22px 24px;margin-top:30px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:start}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:Archivo,system-ui,sans-serif;fill:var(--ink)}
+.row{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center}
+.read{font-size:21px;line-height:1.35;font-weight:600;margin:0}
+.small{font-size:15px;color:var(--soft)}
+.exam{display:grid;grid-template-columns:148px 1fr 78px;gap:12px;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--tint2);padding:7px 0;text-align:left;cursor:pointer;min-height:44px}
+.exam:hover{background:var(--tint)}
+.exam strong{display:block;font-weight:650;line-height:1.2;font-size:16px}.exam small{color:var(--soft);font-size:14px}
+.exam .d{text-align:right;font-weight:700}
+.exam[aria-pressed=true] .d{color:var(--form)}
+input[type=range]{width:100%;accent-color:var(--form);height:32px;margin:0}
+fieldset{border:0;padding:0;margin:0}legend{padding:0;font-size:15px;color:var(--soft);margin-bottom:5px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:8px 12px;border:1.5px solid var(--rule);border-radius:20px;font-size:15px;line-height:1.2}
+.seg input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--ai);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:16px 30px;margin-bottom:22px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4}
+th{text-align:left;font-weight:650;color:var(--soft);font-size:15px;padding:0 18px 8px 0;vertical-align:bottom}
+td{border-top:1px solid var(--tint2);padding:10px 18px 10px 0;vertical-align:top}
+td.n{white-space:nowrap}
+footer{margin:120px 0 0;background:var(--tint);padding:50px 40px 60px}
+footer>div{max-width:1100px;margin:0 auto}
+@media(max-width:900px){
+ body{font-size:17px}
+ #story{display:block}
+ #fig{height:52vh;height:52svh;padding:8px 10px 6px;background:#fff;z-index:2;border-bottom:1.5px solid var(--rule)}
+ #steps{padding:0 20px}
+ .step{min-height:92vh;justify-content:flex-start;padding-top:28px}
+ .step:first-child{min-height:0;padding:28px 0 60px}
+ section{padding:80px 20px 0}.answer{padding:0 20px}
+ .two{grid-template-columns:1fr;gap:26px}
+ .box{padding:16px 14px}
+ .exam{grid-template-columns:104px 1fr 56px;gap:8px}
+ footer{padding:40px 20px}
+}
+</style>
+</head>
+<body>
+<main>
+<div id="story">
+ <div id="fig"><canvas id="cv" role="img" aria-label="Every five minutes of 76 days, one row per day, coloured by activity"></canvas></div>
+ <div id="steps">
+  <div class="step" data-s="0">
+   <h1>How I study when it counts</h1>
+   <p>For 76 days my laptop and phone wrote down what I was doing. This is all of it. Each row is a day, each mark is five minutes.</p>
+   <p><b>Nine midterms are hidden in here.</b> Click the days you think had an exam, then check.</p>
+   <div id="guess"><button class="btn" id="check">Check my guess</button><span id="gcount" class="small" aria-live="polite">Nothing marked yet</span></div>
+   <p class="keys" id="keys"></p>
+   <p class="by">Hüseyin Enes Duran, Sabancı University. DSA210 term project, Fall 2026.</p>
+  </div>
+  <div class="step" data-s="1">
+   <h2>Here they are</h2>
+   <p id="gres" aria-live="polite">Nine exams, from 25 October to 20 December. Three of them landed on three days in a row.</p>
+   <p>Hard to see, isn't it? The outline of my day looks the same, exam or not.</p>
+  </div>
+  <div class="step" data-s="2">
+   <h2>No late nights either</h2>
+   <p>The pink bars are the longest stretch each night when laptop, phone and music were all silent. On average that is <b><span data-v="quiet_h"></span> hours</b>.</p>
+   <p>Nights close to an exam (dark) look like the others. The difference is about two minutes.</p>
+   <p class="small">This is silence, not sleep. I don't wear a tracker. It starts on 8 November because my phone wasn't logging before that.</p>
+  </div>
+  <div class="step" data-s="3">
+   <h2>So tip all the marks out and sort them</h2>
+   <p>One pile per activity, for the 45 days when both devices were logging.</p>
+   <p>Phone feeds win. I'm not proud of it. But right behind them is talking to an AI: <b><span data-v="ai_pile"></span> hours</b>, more than coding, reading and all other laptop work together.</p>
+  </div>
+  <div class="step" data-s="4">
+   <h2>Keep only the AI marks</h2>
+   <p>Back on the form, everything else erased. Some days have a few marks. The busiest has more than seven hours of them.</p>
+  </div>
+  <div class="step" data-s="5">
+   <h2>Push them to the left</h2>
+   <p>Now every day is a bar. The shaded rows are exam days and the three days before each one.</p>
+  </div>
+  <div class="step" data-s="6">
+   <h2>There it is</h2>
+   <p>Close to an exam: <b><span data-v="ai_win"></span> hours</b> of AI a day. All other days: <b><span data-v="ai_oth"></span></b>.</p>
+   <p>But this comparison is lazy. My AI use grew during the semester, my phone only joined in November, and most exams came late. Maybe late days are just different days. So the rest of this page tries to make the effect go away.</p>
+  </div>
+ </div>
+</div>
+
+<div class="answer"><p>It doesn't go away. Before every single exam I leaned on AI more, and every time I asked it more about the course I was about to be tested on.</p></div>
+
+<section>
+ <h2>Compare each exam only with the days around it</h2>
+ <p>For each exam I take the days close to it and the ordinary days within ten days of it. The three back-to-back exams count as one. That leaves seven comparisons, and Claude messages went up in all seven.</p>
+ <div class="box two">
+  <div id="exams"></div>
+  <div>
+   <p>If exams did nothing, each of these seven changes could just as easily have gone the other way. <b>Click an exam to flip it</b>, and see what average you could have got by luck.</p>
+   <svg id="hist" viewBox="0 0 430 236" role="img" aria-label="All 128 possible averages, one bubble each"></svg>
+   <p class="read" id="flipread" aria-live="polite"></p>
+   <div class="row" style="margin-top:14px"><button class="btn" id="rnd">Flip at random</button><button class="btn quiet" id="all">Fill in all 128</button><button class="btn quiet" id="real">What happened</button></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>Two in three extra messages are about the exam</h2>
+ <p>I labelled every message by course. Near an exam, messages about <b>that course</b> go up by <span data-v="own"></span> a day. Everything else goes up by <span data-v="rest"></span>, and not every time.</p>
+ <div class="box"><p class="small" style="margin:0 0 10px"><i class="k" style="background:#2743d8"></i>messages about the examined course &nbsp; <i class="k" style="background:#b9b9c2"></i>all other messages</p><svg id="own" role="img" aria-label="Change in messages for the examined course and for everything else, per exam"></svg></div>
+</section>
+
+<section>
+ <h2>Move the exams and watch it disappear</h2>
+ <p>Slide my whole exam calendar to days when nothing happened. A real effect should be biggest when the exams are where they really were.</p>
+ <div class="box">
+  <svg id="cal" role="img" aria-label="Claude messages per day with the exam calendar on top"></svg>
+  <label for="shift" class="small">Days the exam calendar is moved</label>
+  <input type="range" id="shift" min="0" max="75" value="0">
+  <div class="two" style="margin-top:8px"><p class="read" id="shiftread" aria-live="polite"></p>
+  <svg id="strip" viewBox="0 0 430 110" role="img" aria-label="Effect for all 76 calendar positions"></svg></div>
+ </div>
+</section>
+
+<section>
+ <h2>Try to break it yourself</h2>
+ <p>I had to choose what "close to an exam" means. Change my choices. Each dot below is one of 108 ways to run the same comparison.</p>
+ <div class="box">
+  <div class="ctl" id="ctl"></div>
+  <svg id="spec" role="img" aria-label="Effect under all 108 setups, sorted"></svg>
+  <p class="read" id="specread" aria-live="polite" style="margin-top:14px"></p>
+ </div>
+</section>
+
+<section>
+ <h2>Most of my life didn't notice the exams</h2>
+ <p>This is everything I measured, all 24 things. A dot is how far exam days sit from nearby days, in units of a normal day-to-day swing. Filled dots pass all three checks: the sign flips, a weekday correction and the moved calendar.</p>
+ <div class="box"><svg id="flat" role="img" aria-label="Size of the change for all measures"></svg></div>
+ <p style="margin-top:18px">Before exams I also repeat songs less. I didn't expect that and I have no explanation, so with 24 things tested I treat it as a curiosity.</p>
+</section>
+
+<section>
+ <h2>A model takes the same test you did</h2>
+ <div class="two">
+  <div>
+   <p>I trained a small model to say whether an exam is close, from behaviour only. It judges each day using only earlier days.</p>
+   <p>It catches <span data-v="hit"></span> of <span data-v="hitn"></span> days near an exam and <span data-v="ok"></span> of <span data-v="okn"></span> ordinary days. Averaged over both kinds of day that is <b><span data-v="bal"></span></b>, where guessing gives 50%.</p>
+   <p>Trained on the 75 moved calendars, the same model averages <span data-v="fake"></span>. So the signal is real, but weak. I wouldn't bet on a single day.</p>
+   <p id="you"></p>
+  </div>
+  <div class="box" style="margin-top:0"><svg id="cm" viewBox="0 0 372 256" role="img" aria-label="Confusion matrix by true class"></svg></div>
+ </div>
+</section>
+
+<section>
+ <h2>My first version was wrong</h2>
+ <p>An AI assistant drafted the first version of these tests. It ran, it looked great, and several results were wrong. This is what changed when they were checked.</p>
+ <div class="box scroll"><table>
+  <thead><tr><th>First version said</th><th>The problem</th><th>Now</th></tr></thead>
+  <tbody>
+  <tr><td>Claude messages rise, p&nbsp;&lt;&nbsp;0.0001</td><td>It counted 69 days as 69 independent samples. I had seven exam periods.</td><td>Still rises, p = 0.016. That is the lowest seven exams can give.</td></tr>
+  <tr><td>I read more course material, p = 0.03</td><td>Same mistake.</td><td>Not clear, p = 0.11.</td></tr>
+  <tr><td>I code less, p = 0.05</td><td>Same mistake, and fake exam dates give it too.</td><td>Not solid. Moved calendars do this 17% of the time.</td></tr>
+  <tr><td>I play more new artists</td><td>My music source changed on 18 November and spells artists differently.</td><td>Removed.</td></tr>
+  <tr><td>A model finds exam days with 81%</td><td>One exam was missing from the calendar, and the better of two models was picked on the test days.</td><td>71%, one model, compared with fake calendars.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section>
+ <h2>What I can't say</h2>
+ <p>I can't say AI got me my grades. The scores I have are all between 88 and 99, so there is almost nothing to explain. This is one person and one semester. And more messages is not the same as more learning.</p>
+</section>
+</main>
+<footer><div>
+ <p><b>The data is mine.</b> ActivityWatch on my laptop and phone, my Claude export, and my listening history. Window titles, messages and song names never leave my computer. This page only holds categories and counts.</p>
+ <p>Before 7 November the phone wasn't logging, so earlier rows show the laptop only. Course labels come from keyword rules plus 150 titles I checked by hand. For deleted chats I used what was on screen, which agrees with the text in 75% of the cases I could check.</p>
+ <p><a href="https://github.com/henesduran/dsa-210-personal-project">Code, notebooks and data on GitHub</a></p>
+</div></footer>
+<div id="tip"></div>
+<script>const D=__DATA__;</script>
+<script>
+__JS__
+</script>
+</body>
+</html>
